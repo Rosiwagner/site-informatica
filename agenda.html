@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda | Escola de Informática</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <h1>Escola de Informática</h1>
+      <nav>
+        <a href="index.html">Início</a>
+        <a href="galeria.html">Galeria</a>
+        <a href="agenda.html" class="ativo">Agenda</a>
+        <a href="mensalidades.html">Mensalidades</a>
+        <a href="admin.html">Administrador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h2>Agenda de aulas</h2>
+      <label style="max-width:260px;flex-direction:row;align-items:center;gap:8px">
+        <input type="checkbox" id="mostrar-passadas" style="width:auto"> Mostrar aulas que já passaram
+      </label>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Horário</th><th>Aula</th><th>Professor</th><th>Descrição</th></tr>
+          </thead>
+          <tbody id="lista-aulas"><tr><td colspan="5" class="vazio">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>Site de exemplo feito com HTML, CSS e JavaScript</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/banco.js"></script>
+  <script>
+    async function mostrarAgenda() {
+      const corpo = document.getElementById("lista-aulas");
+      const mostrarPassadas = document.getElementById("mostrar-passadas").checked;
+      const hoje = new Date().toISOString().slice(0, 10);
+      try {
+        let aulas = await Banco.listar("aulas", "data");
+        // Ordena por data e depois por horário
+        aulas.sort((a, b) => (a.data + a.hora_inicio).localeCompare(b.data + b.hora_inicio));
+        if (!mostrarPassadas) aulas = aulas.filter((a) => a.data >= hoje);
+
+        if (aulas.length === 0) {
+          corpo.innerHTML = '<tr><td colspan="5" class="vazio">Nenhuma aula para mostrar.</td></tr>';
+          return;
+        }
+        corpo.innerHTML = aulas.map((a) => `
+          <tr>
+            <td>${formatarData(a.data)}</td>
+            <td>${escaparHTML(a.hora_inicio?.slice(0, 5))} às ${escaparHTML(a.hora_fim?.slice(0, 5))}</td>
+            <td>${escaparHTML(a.titulo)}</td>
+            <td>${escaparHTML(a.professor)}</td>
+            <td style="white-space:normal">${escaparHTML(a.descricao)}</td>
+          </tr>`).join("");
+      } catch (erro) {
+        corpo.innerHTML = `<tr><td colspan="5" class="vazio">Erro: ${escaparHTML(erro.message)}</td></tr>`;
+      }
+    }
+    document.getElementById("mostrar-passadas").onchange = mostrarAgenda;
+    mostrarAgenda();
+  </script>
+</body>
+</html>

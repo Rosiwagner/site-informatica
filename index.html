@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escola de Informática</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <h1>Escola de Informática</h1>
+      <nav>
+        <a href="index.html" class="ativo">Início</a>
+        <a href="galeria.html">Galeria</a>
+        <a href="agenda.html">Agenda</a>
+        <a href="mensalidades.html">Mensalidades</a>
+        <a href="admin.html">Administrador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- O carrossel é montado pelo arquivo js/carrossel.js -->
+    <section class="cartao">
+      <div id="carrossel" class="carrossel"></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Próximas aulas</h2>
+      <div id="proximas-aulas"><p class="vazio">Carregando...</p></div>
+      <p><a href="agenda.html">Ver agenda completa</a></p>
+    </section>
+  </main>
+
+  <footer>Site de exemplo feito com HTML, CSS e JavaScript</footer>
+
+  <!-- Ordem importa: biblioteca do Supabase, configuração, banco e depois a página -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/banco.js"></script>
+  <script src="js/carrossel.js"></script>
+  <script>
+    // Mostra as 3 próximas aulas a partir de hoje
+    async function mostrarProximasAulas() {
+      const caixa = document.getElementById("proximas-aulas");
+      try {
+        const hoje = new Date().toISOString().slice(0, 10);
+        const aulas = (await Banco.listar("aulas", "data"))
+          .filter((a) => a.data >= hoje)
+          .slice(0, 3);
+
+        if (aulas.length === 0) {
+          caixa.innerHTML = '<p class="vazio">Nenhuma aula marcada.</p>';
+          return;
+        }
+        caixa.innerHTML = "<ul>" + aulas.map((a) =>
+          `<li><strong>${formatarData(a.data)}</strong> às ${escaparHTML(a.hora_inicio?.slice(0, 5))}: ${escaparHTML(a.titulo)}</li>`
+        ).join("") + "</ul>";
+      } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">Erro ao carregar: ${escaparHTML(erro.message)}</p>`;
+      }
+    }
+    mostrarProximasAulas();
+  </script>
+</body>
+</html>

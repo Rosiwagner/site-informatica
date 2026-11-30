@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria | Escola de Informática</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <h1>Escola de Informática</h1>
+      <nav>
+        <a href="index.html">Início</a>
+        <a href="galeria.html" class="ativo">Galeria</a>
+        <a href="agenda.html">Agenda</a>
+        <a href="mensalidades.html">Mensalidades</a>
+        <a href="admin.html">Administrador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Galeria de fotos e vídeos</h2>
+      <div id="galeria" class="galeria"><p class="vazio">Carregando...</p></div>
+    </section>
+  </main>
+
+  <footer>Site de exemplo feito com HTML, CSS e JavaScript</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/banco.js"></script>
+  <script>
+    // Mostra todas as mídias marcadas como "galeria" (mais novas primeiro)
+    async function mostrarGaleria() {
+      const caixa = document.getElementById("galeria");
+      try {
+        const midias = (await Banco.listar("midias", "criado_em", false))
+          .filter((m) => m.local === "galeria");
+
+        if (midias.length === 0) {
+          caixa.innerHTML = '<p class="vazio">A galeria ainda está vazia.</p>';
+          return;
+        }
+        caixa.innerHTML = midias.map((m) => `
+          <div class="item-midia">
+            ${htmlDaMidia(m)}
+            <div class="info"><span>${escaparHTML(m.titulo) || "&nbsp;"}</span></div>
+          </div>`).join("");
+      } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">Erro ao carregar: ${escaparHTML(erro.message)}</p>`;
+      }
+    }
+    mostrarGaleria();
+  </script>
+</body>
+</html>
