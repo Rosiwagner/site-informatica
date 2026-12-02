@@ -53,6 +53,13 @@ create policy "admin altera midias"       on midias       for all to authenticat
 create policy "admin altera aulas"        on aulas        for all to authenticated using (true) with check (true);
 create policy "admin altera mensalidades" on mensalidades for all to authenticated using (true) with check (true);
 
+-- ---------- 2b. PERMISSÕES DAS TABELAS ----------
+-- Projetos novos do Supabase não liberam as tabelas sozinhos.
+-- Sem isto aparece o erro "permission denied for table ...".
+grant usage on schema public to anon, authenticated;
+grant select on midias, aulas, mensalidades to anon, authenticated;
+grant insert, update, delete on midias, aulas, mensalidades to authenticated;
+
 -- ---------- 3. PASTA DE ARQUIVOS (Storage) ----------
 insert into storage.buckets (id, name, public)
 values ('midias', 'midias', true)
